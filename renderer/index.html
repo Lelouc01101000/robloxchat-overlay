@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'"
+    />
+    <title>RobloxChat Overlay</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="toolbar">
+        <button id="chatBtn" class="iconbtn" title="Show / hide chat" aria-label="Show or hide chat">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+            <path fill="currentColor" d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" />
+          </svg>
+          <span id="unread" hidden></span>
+        </button>
+        <div id="presence"><span id="pdot"></span><span id="ptext">Connecting&#8230;</span></div>
+        <button id="closeBtn" class="iconbtn danger" title="Quit RobloxChat Overlay" aria-label="Quit">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Idle: only the frame (#panel background) and the input bar fade. Messages stay.
+           The chat button hides the whole #panel including messages. -->
+      <div id="panel">
+        <div id="messages"></div>
+        <button id="newPill" hidden>New messages &#8595;</button>
+        <div id="inputbar">
+          <input id="input" type="text" maxlength="200" autocomplete="off" spellcheck="false" />
+        </div>
+      </div>
+
+      <div id="modal" hidden>
+        <div id="dialog" role="alertdialog" aria-labelledby="dlgTitle">
+          <div id="dlgTitle" class="title">Quit RobloxChat Overlay?</div>
+          <div class="sub">The overlay will close and you will stop receiving messages until you start it again.</div>
+          <div class="buttons">
+            <button id="cancelBtn" class="btn">Cancel</button>
+            <button id="confirmBtn" class="btn quit">Quit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="renderer.js"></script>
+  </body>
+</html>

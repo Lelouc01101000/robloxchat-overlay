@@ -1,0 +1,13 @@
+# Render "Blueprint": New + > Blueprint in the Render dashboard, pick this repo, done.
+services:
+  - type: web
+    name: robloxchat-relay
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"

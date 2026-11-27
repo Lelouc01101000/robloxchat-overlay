@@ -1,0 +1,29 @@
+# Fly.io config (Fly has no free tier for new accounts; a tiny machine costs about $2/month).
+# Usage:  cd server && fly launch --no-deploy --copy-config   then   fly deploy
+app = "robloxchat-relay-CHANGE-ME"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8787"
+  TRUST_PROXY = "1"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

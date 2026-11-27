@@ -1,0 +1,17 @@
+{
+  "name": "robloxchat-relay",
+  "version": "0.3.0",
+  "description": "Tiny WebSocket relay for RobloxChat Overlay: rooms, no history, rate limiting.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/server.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "robloxchat-overlay",
+  "productName": "RobloxChat Overlay",
+  "version": "0.3.0",
+  "description": "Private multi-person chat overlay for Roblox (separate window, no injection).",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "start:b": "electron . --profile=b",
+    "start:dev": "electron . --dev",
+    "start:debug": "electron --enable-logging .",
+    "server": "node server/server.js",
+    "test": "node --test test/network.test.js server/test/server.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0"
+  },
+  "build": {
+    "appId": "com.robloxchat.overlay",
+    "productName": "RobloxChat Overlay",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "settings.js",
+      "network.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.social-networking",
+      "target": [
+        "dmg"
+      ],
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}

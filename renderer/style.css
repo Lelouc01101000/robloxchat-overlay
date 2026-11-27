@@ -1,0 +1,230 @@
+/*
+ * Look matched to Roblox's chat window (measured from a screenshot):
+ *  - panel ~475 x 312 css px, body colour rgb(30,32,31) at ~75% alpha, small radius
+ *  - messages: 16px, 18px line pitch, "Name: text", name coloured, text white with a dark outline
+ *  - input: fully rounded pill, rgb(33,35,33), 1px light border, grey placeholder #616161
+ *  - no blue highlight anywhere
+ */
+:root {
+  --opacity: 0.75;
+  --font-size: 16px;
+  --panel-rgb: 30, 32, 31;
+  --line: 18px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Builder Sans", "Gotham SSm", "Avenir Next", "Source Sans Pro", "Segoe UI",
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color: #fff;
+}
+
+[hidden] { display: none !important; }
+
+/* 2px inset keeps every edge pixel away from the window border. */
+#app {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ---------- toolbar (always visible, sits where Roblox's tab bar is) ---------- */
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  flex: none;
+  width: max-content;
+}
+
+.iconbtn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(28, 30, 32, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.iconbtn:hover { background: rgba(60, 63, 66, 0.95); color: #fff; }
+.iconbtn:active { transform: scale(0.94); }
+.iconbtn.danger:hover { background: rgba(214, 48, 49, 0.95); border-color: rgba(255, 255, 255, 0.35); }
+
+#unread {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5a4f;
+  border: 1px solid #111;
+}
+
+#presence {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(28, 30, 32, 0.6);
+  border-radius: 12px;
+  white-space: nowrap;
+}
+body.chat-closed #presence { display: none; }
+
+#pdot { width: 7px; height: 7px; border-radius: 50%; background: #8a8f98; }
+#presence.online #pdot { background: #3ddc84; }
+#presence.busy #pdot { background: #f5a623; }   /* connecting / reconnecting */
+#presence.error #pdot { background: #e5484d; }  /* gave up (wrong room code, version mismatch) */
+
+/* ---------- chat panel ---------- */
+#panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px 10px 8px;
+  background-color: rgba(var(--panel-rgb), var(--opacity));
+  border-radius: 6px;
+  overflow: hidden;
+  transition: background-color 0.15s ease; /* frame comes back quickly */
+}
+#panel.closed { display: none; }
+
+/* IDLE: the frame and the input bar fade away. Messages are NOT touched. */
+#panel.faded {
+  background-color: rgba(var(--panel-rgb), 0);
+  transition: background-color 1s ease;
+}
+
+#messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-left: 1px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#messages > :first-child { margin-top: auto; } /* short history sits at the bottom, long history scrolls */
+#messages::-webkit-scrollbar { width: 6px; }
+#messages::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+#panel:not(.faded):hover #messages::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); }
+
+.msg {
+  font-size: var(--font-size);
+  line-height: var(--line);
+  font-weight: 400;
+  color: #fff;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.95), 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.msg .name { margin-right: 0.3em; }
+.msg.sys { color: #ffd23f; }
+
+#newPill {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  padding: 3px 12px;
+  font: inherit;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(33, 35, 33, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+#inputbar {
+  flex: none;
+  margin-top: 8px;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.15s ease, visibility 0s linear 0s;
+}
+#panel.faded #inputbar {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s ease, visibility 0s linear 1s;
+}
+
+#input {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: var(--font-size);
+  color: #fff;
+  background: rgb(33, 35, 33);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 19px;
+  outline: none; /* no blue focus highlight */
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#input::placeholder { color: #616161; opacity: 1; }
+#input:focus::placeholder { color: transparent; } /* no hint text once you are in the box */
+
+/* ---------- quit confirmation ---------- */
+#modal {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.62);
+  border-radius: 6px;
+}
+
+#dialog {
+  width: 300px;
+  padding: 16px;
+  background: rgb(28, 30, 32);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+#dialog .title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+#dialog .sub { font-size: 12.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.75); margin-bottom: 14px; }
+#dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+.btn {
+  min-width: 80px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.2); }
+.btn.quit { background: #d63031; border-color: #d63031; }
+.btn.quit:hover { background: #e8484a; }
